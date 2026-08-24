@@ -1,0 +1,3 @@
+[submodule "clients-main"]
+	path = clients-main
+	url = https://github.com/bitwarden/clients.git
