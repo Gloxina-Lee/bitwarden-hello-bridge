@@ -8,6 +8,8 @@
 - Windows Hello `KeyCredentialManager` 签名挑战；
 - 持久化凭据 V1/V2 解封格式及 V1 到 V2 的延迟迁移。
 
+bridge 进程第一次解锁某个账号时没有桌面端已缓存的临时密钥，必须调用 Windows Hello 签名 API。Windows 11 24H2 及更新系统上，项目使用 `RequestSignForWindowAsync` 将该提示绑定到认证开始时的浏览器前台窗口；旧系统才回退到 Bitwarden 上游的不可靠聚焦兼容逻辑。首次成功后，上游模块会在进程内保存 DPAPI 保护的临时密钥，后续解锁使用同样能绑定前台窗口的验证 API。
+
 浏览器通信目前实现的是 2026.8.0 中仍默认使用的旧协议：Chrome/Firefox Native Messaging、RSA-OAEP-SHA1 会话协商，以及 AES-256-CBC + HMAC-SHA256 消息。`biometrics-sdk-ipc` 为 `true` 时使用的新 SDK IPC 尚未实现。
 
 ## 安全边界
