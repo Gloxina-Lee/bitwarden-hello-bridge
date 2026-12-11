@@ -1,8 +1,8 @@
 # Windows Hello 窗口绑定修复备份
 
-备份日期：2026-09-02  
+备份日期：2026-12-11  
 Bitwarden clients 上游：https://github.com/bitwarden/clients.git  
-基准提交：`cce8a341c88790387fab9c5c6eb6dd3aa7e6491d`
+基准提交：`18917c0e7b189e7231d073c6b28e4a3de3d212cb`（`browser-v2026.11.1` / `desktop-v2026.11.1`）
 
 ## 用途
 

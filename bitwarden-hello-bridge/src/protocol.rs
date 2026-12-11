@@ -1,5 +1,6 @@
 use std::{
     collections::HashMap,
+    sync::Arc,
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -14,7 +15,8 @@ use crate::{
         base64_decode, base64_encode, decrypt, encrypt, encrypt_session_key, make_session_key,
         EncString,
     },
-    native_messaging::NativeMessaging,
+    native_messaging::{spawn_stdin_reader, NativeMessagingWriter},
+    sdk_ipc::{SdkIpcHost, IPC_MESSAGE_TYPE},
 };
 
 const MESSAGE_VALIDITY_MILLIS: i64 = 10_000;
@@ -71,33 +73,44 @@ struct UnlockResponse<'a> {
 }
 
 pub async fn serve() -> Result<()> {
-    let mut native_messaging = NativeMessaging::new();
-    let biometrics = BiometricLockSystem::new();
+    let writer = NativeMessagingWriter::new();
+    let biometrics = Arc::new(BiometricLockSystem::new());
+    let sdk_ipc = SdkIpcHost::start(writer.clone(), Arc::clone(&biometrics)).await?;
     let mut sessions: HashMap<String, Zeroizing<Vec<u8>>> = HashMap::new();
+    let mut incoming = spawn_stdin_reader();
 
-    native_messaging.write(&json!({ "command": "connected" }))?;
+    writer.write(&json!({ "command": "connected" }))?;
 
-    while let Some(message) = native_messaging.read()? {
-        if message.get("type").and_then(Value::as_str) == Some("bitwarden-ipc-message") {
-            // The 2026.8 extension opens a second port for the feature-flagged SDK IPC transport.
-            // Legacy biometric unlock does not use it while biometrics-sdk-ipc is false. Keeping
-            // the port open avoids a browser retry loop; SDK IPC support is intentionally a later
-            // compatibility layer.
+    let mut read_result = Ok(());
+    while let Some(frame) = incoming.recv().await {
+        let message = match frame {
+            Ok(message) => message,
+            Err(error) => {
+                read_result = Err(error);
+                break;
+            }
+        };
+
+        if message.get("type").and_then(Value::as_str) == Some(IPC_MESSAGE_TYPE) {
+            if let Err(error) = sdk_ipc.handle_wire_message(message) {
+                eprintln!("bitwarden-hello-bridge: ignored invalid SDK IPC request: {error:#}");
+            }
             continue;
         }
 
         if let Err(error) =
-            handle_legacy_message(&mut native_messaging, &biometrics, &mut sessions, message).await
+            handle_legacy_message(&writer, &biometrics, &mut sessions, message).await
         {
             eprintln!("bitwarden-hello-bridge: ignored invalid request: {error:#}");
         }
     }
 
-    Ok(())
+    sdk_ipc.shutdown();
+    read_result
 }
 
 async fn handle_legacy_message(
-    native_messaging: &mut NativeMessaging,
+    native_messaging: &NativeMessagingWriter,
     biometrics: &BiometricLockSystem,
     sessions: &mut HashMap<String, Zeroizing<Vec<u8>>>,
     value: Value,
@@ -221,7 +234,7 @@ async fn handle_legacy_message(
 }
 
 async fn setup_encryption(
-    native_messaging: &mut NativeMessaging,
+    native_messaging: &NativeMessagingWriter,
     sessions: &mut HashMap<String, Zeroizing<Vec<u8>>>,
     outer: LegacyOuterMessage,
 ) -> Result<()> {
@@ -257,7 +270,7 @@ async fn status_for_user(biometrics: &BiometricLockSystem, user_id: &str) -> u8 
 }
 
 fn send_response<T: Serialize>(
-    native_messaging: &mut NativeMessaging,
+    native_messaging: &NativeMessagingWriter,
     app_id: &str,
     message_id: i64,
     session_key: &[u8],
