@@ -10,7 +10,7 @@
 
 bridge 进程第一次解锁某个账号时没有桌面端已缓存的临时密钥，必须调用 Windows Hello 签名 API。Windows 11 24H2 及更新系统上，项目使用 `RequestSignForWindowAsync` 将该提示绑定到认证开始时的浏览器前台窗口；旧系统才回退到 Bitwarden 上游的不可靠聚焦兼容逻辑。首次成功后，上游模块会在进程内保存 DPAPI 保护的临时密钥，后续解锁使用同样能绑定前台窗口的验证 API。
 
-浏览器通信同时支持新版 **SDK IPC**（Noise 加密通道 + CBOR RPC：`DiscoverRequest`、`GetBiometricsStatus`、`UnlockBiometrics`、`AuthenticateBiometrics`，兼容 `2026.11.1` 及以上浏览器扩展以及开启 `biometrics-sdk-ipc` 的环境）和旧版协议（Chrome/Firefox Native Messaging、RSA-OAEP-SHA1 会话协商 + AES-256-CBC/HMAC-SHA256，兼容旧版本扩展）。
+浏览器通信使用 Bitwarden `2026.11.1` 及以上浏览器扩展采用的 **SDK IPC** 协议（Chrome/Firefox Native Messaging 承载 Noise 加密通道与 CBOR RPC：`DiscoverRequest`、`GetBiometricsStatus`、`UnlockBiometrics`、`AuthenticateBiometrics`）。旧版生物识别 Native Messaging 协议已被官方扩展移除，本项目也不再保留旧协议支持。
 
 ## 安全边界
 
@@ -83,7 +83,7 @@ powershell -ExecutionPolicy Bypass -File .\manage-native-host.ps1 Uninstall Chro
 
 ## 当前限制
 
+- 仅支持 SDK IPC 生物识别协议（要求官方浏览器扩展 `2026.11.1+`，或已开启 `biometrics-sdk-ipc` 的扩展）。
 - 没有实现桌面端登录、同步、托盘、自动更新、共享解锁（Shared Unlock）或设置界面。
-- 旧版扩展（`2026.8.0` ~ `2026.11.0`）可能同时打开旧协议和 SDK IPC 两条连接；`2026.11.1` 及以上扩展只建立一条 SDK IPC 连接。
 - 当前系统是否配置了 Windows Hello、以及是否已有实际账号的持久化凭据，仍需通过上述两个探测命令确认。
 

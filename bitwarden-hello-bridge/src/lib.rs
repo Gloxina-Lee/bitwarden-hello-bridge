@@ -1,4 +1,3 @@
-pub mod legacy_crypto;
 pub mod native_messaging;
 pub mod protocol;
 pub mod sdk_ipc;

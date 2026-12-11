@@ -442,12 +442,12 @@ dependencies = [
  "pbkdf2 0.13.0",
  "rand 0.10.2",
  "rayon",
- "rsa 0.10.0-rc.18",
+ "rsa",
  "schemars 1.2.2",
  "serde",
  "serde_bytes",
  "serde_repr",
- "sha1 0.11.0",
+ "sha1",
  "sha2 0.11.0",
  "subtle",
  "thiserror",
@@ -512,21 +512,13 @@ dependencies = [
 name = "bitwarden-hello-bridge"
 version = "0.2.0"
 dependencies = [
- "aes 0.8.4",
  "anyhow",
- "base64",
  "biometric",
  "bitwarden-crypto",
  "bitwarden-ipc",
  "bitwarden-threading",
- "cbc 0.1.2",
- "hmac 0.12.1",
- "rand 0.8.5",
- "rsa 0.9.6",
  "serde",
  "serde_json",
- "sha1 0.10.6",
- "sha2 0.10.9",
  "tokio",
  "uuid",
  "zeroize",
@@ -2680,7 +2672,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
 dependencies = [
  "autocfg",
- "libm",
 ]
 
 [[package]]
@@ -2960,17 +2951,6 @@ dependencies = [
  "atomic-waker",
  "fastrand",
  "futures-io",
-]
-
-[[package]]
-name = "pkcs1"
-version = "0.7.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c8ffb9f10fa047879315e6625af03c164b16962a5368d724ed16323b68ace47f"
-dependencies = [
- "der 0.7.10",
- "pkcs8 0.10.2",
- "spki 0.7.3",
 ]
 
 [[package]]
@@ -3429,27 +3409,6 @@ dependencies = [
 
 [[package]]
 name = "rsa"
-version = "0.9.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5d0e5124fcb30e76a7e79bfee683a2746db83784b86289f6251b54b7950a0dfc"
-dependencies = [
- "const-oid 0.9.6",
- "digest 0.10.7",
- "num-bigint-dig",
- "num-integer",
- "num-traits",
- "pkcs1 0.7.5",
- "pkcs8 0.10.2",
- "rand_core 0.6.4",
- "sha1 0.10.6",
- "signature 2.2.0",
- "spki 0.7.3",
- "subtle",
- "zeroize",
-]
-
-[[package]]
-name = "rsa"
 version = "0.10.0-rc.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "30b2aa4ba0d89f73d1e332df05be0eeab8840351c36ca5654341dfdb57bb3caf"
@@ -3458,7 +3417,7 @@ dependencies = [
  "crypto-bigint 0.7.5",
  "crypto-primes",
  "digest 0.11.3",
- "pkcs1 0.8.0-rc.4",
+ "pkcs1",
  "pkcs8 0.11.0",
  "rand_core 0.10.1",
  "signature 3.0.0",
@@ -3845,17 +3804,6 @@ checksum = "66cf8fedced2fcf12406bcb34223dffb92eaf34908ede12fed414c82b7f00b3e"
 dependencies = [
  "base16ct 1.0.0",
  "serde",
-]
-
-[[package]]
-name = "sha1"
-version = "0.10.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e3bf829a2d51ab4a5ddf1352d8470c140cadc8301b2ae1789db023f01cedd6ba"
-dependencies = [
- "cfg-if",
- "cpufeatures 0.2.17",
- "digest 0.10.7",
 ]
 
 [[package]]
